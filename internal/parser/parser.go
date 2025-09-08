@@ -12,9 +12,11 @@ import (
 const (
 	DEFAULT base.State = iota
 
-	ELEMENT         // make focus that we're collecting information about an element and not about lines
-	ELEMENT_ATTR    // in case of we have an attribute and we need a value
-	ELEMENT_CONTENT // made especially for one line content
+	ELEMENT
+	ELEMENT_ATTR
+	ELEMENT_CONTENT
+
+	TEMPLATE
 )
 
 type Parser struct {
