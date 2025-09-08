@@ -95,6 +95,8 @@ func (p *Parser) Do() error {
 			// это проверка покрывает вот это случай:
 			// 		<tag
 			// 			content
+			//          |
+			//      <---  (выход из вложенного блока content)
 			// 		<tag: another content
 			if p.nest < p.prevNest && p.prevNest != 0 {
 				if len(p.lines) > 0 {
