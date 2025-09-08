@@ -96,6 +96,174 @@ func TestParserGeneral(t *testing.T) {
 	}
 }
 
+func TestParserTemplatesWithData(t *testing.T) {
+	template := `<body:
+	<header:
+		<!for [|navigation|]:
+			<button:
+				<!if [|id == selected|]:
+					<div .indicator >
+				<span: [|name|]
+`
+	shouldBe := Element{
+		Name: "body",
+		Children: []Child{
+			Element{
+				Name: "header",
+				Children: []Child{
+					Element{
+						Name: "button",
+						Children: []Child{
+							Element{
+								Name:    "div",
+								Classes: []string{"indicator"},
+							},
+							Element{
+								Name: "span",
+								Children: []Child{
+									Content{
+										Value: []string{
+											"blog",
+										},
+									},
+								},
+							},
+						},
+					},
+					Element{
+						Name: "button",
+						Children: []Child{
+							Element{
+								Name: "span",
+								Children: []Child{
+									Content{
+										Value: []string{
+											"portfolio",
+										},
+									},
+								},
+							},
+						},
+					},
+					Element{
+						Name: "button",
+						Children: []Child{
+							Element{
+								Name: "span",
+								Children: []Child{
+									Content{
+										Value: []string{
+											"about me",
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	if err := procedure(template, shouldBe); err != nil {
+		t.Fatalf("got error: %s", err)
+	}
+}
+
+func TestParserWithNestedTemplatesAndData(t *testing.T) {
+	template := `<body:
+	<NavigationBar =navigation [|data|] >
+	<main:
+		<p: Hello world!	
+`
+	navigationBar = `<header:
+	<!for [|navigation|]:
+		<button:
+			<!if [|id == selected|]:
+				<div .indicator >
+			<span: [|name|]
+	`
+
+	shouldBe := Element{
+		Name: "body",
+		Children: []Child{
+			Element{
+				Name: "header",
+				Children: []Child{
+					Element{
+						Name: "button",
+						Children: []Child{
+							Element{
+								Name:    "div",
+								Classes: []string{"indicator"},
+							},
+							Element{
+								Name: "span",
+								Children: []Child{
+									Content{
+										Value: []string{
+											"blog",
+										},
+									},
+								},
+							},
+						},
+					},
+					Element{
+						Name: "button",
+						Children: []Child{
+							Element{
+								Name: "span",
+								Children: []Child{
+									Content{
+										Value: []string{
+											"portfolio",
+										},
+									},
+								},
+							},
+						},
+					},
+					Element{
+						Name: "button",
+						Children: []Child{
+							Element{
+								Name: "span",
+								Children: []Child{
+									Content{
+										Value: []string{
+											"about me",
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			Element{
+				Name: "main",
+				Children: []Child{
+					Element{
+						Name: "p",
+						Children: []Child{
+							Content{
+								Value: []string{
+									"Hello world!",
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	if err := procedure(template, shouldBe); err != nil {
+		t.Fatalf("got error: %s", err)
+	}
+}
+
 func TestParserWithNesting(t *testing.T) {
 	template := `<body
     <main
@@ -153,6 +321,39 @@ func TestParserWithAttr(t *testing.T) {
 				Name: "someElement",
 				Attributes: map[string]string{
 					"attr": "hello, world",
+				},
+				Children: []Child{
+					Content{
+						Value: []string{"lorem ipsum"},
+					},
+				},
+			},
+		},
+	}
+
+	if err := procedure(template, shouldBe); err != nil {
+		t.Fatalf("got error: %s", err)
+	}
+}
+
+func TestParserWithMultilineAttrAndClasses(t *testing.T) {
+	template := `<body
+    <someElement
+		.class-1 .class-2 .class-3 
+		=attr-data "hello, world": 
+		lorem ipsum
+    `
+
+	shouldBe := Element{
+		Name: "body",
+		Children: []Child{
+			Element{
+				Name: "someElement",
+				Classes: []string{
+					"class-1", "class-2", "class-3",
+				},
+				Attributes: map[string]string{
+					"attr-data": "hello, world",
 				},
 				Children: []Child{
 					Content{
