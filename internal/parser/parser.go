@@ -61,8 +61,9 @@ func (p *Parser) Do() error {
 
 		switch tok {
 		case "<NL>":
-			// this state controls an occasion below:
-			// <elementName: this is text
+			// это состояние обрабатывает вот это:
+			// <elementName:
+			// 			this is text
 			if p.state == ELEMENT_CONTENT {
 				p.lines = append(p.lines, strings.Join(p.line, " "))
 
@@ -89,8 +90,7 @@ func (p *Parser) Do() error {
 		case "<ELEMENT>":
 			p.state = ELEMENT
 
-			// there is described one case:
-			// - exit out of identation block
+			// это проверка покрывает вот это случай:
 			// 		<tag
 			// 			content
 			// 		<tag: another content
@@ -108,10 +108,10 @@ func (p *Parser) Do() error {
 				index := 0
 				levels := p.prevNest - p.nest
 
-				// sometimes prevNest and nest difference
-				// more than one and we need to do operation
-				// swaping p.current with p.current.Parent
-				// several times
+				// иногда prevNest и nest имеют разницу
+				// больше единицы, значит мы вышли из очень вложенной структуры,
+				// так что поэтому здесь нам нужно выйти из более вложенной структуры, чем обычно
+				// TODO: может быть адапртировать этот метод повсеместно
 				for {
 					if index == levels {
 						break
