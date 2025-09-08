@@ -37,55 +37,7 @@ func New(r io.Reader) Parser {
 	return Parser{lex: lex}
 }
 
-// Created to be used as a finder for links to other .ctml pages
-// on the local filesystem
-func (p *Parser) GetLinks() (links []string, err error) {
-	if p.AST == nil {
-		return nil, errors.New("looks like we have empty AST, do a parsing first")
-	}
-
-	// we prefer to be sure, that root of
-	// AST is always <body> tag, which doesn't have any links
-	// by design and so what we need, it is only to check
-	// the element's own children
-	for _, ch := range p.AST.Children {
-		el, ok := ch.(*Element)
-
-		if !ok {
-			continue
-		}
-
-		links = append(links, p.getLink(el)...)
-	}
-
-	return links, nil
-}
-
-func (p *Parser) getLink(node *Element) (links []string) {
-	for k, v := range node.Attributes {
-		if k == "href" || k == "src" {
-			links = append(links, v)
-		}
-	}
-
-	if len(node.Children) != 0 {
-		for _, ch := range node.Children {
-			el, ok := ch.(*Element)
-
-			if !ok {
-				continue
-			}
-
-			links = append(links, p.getLink(el)...)
-		}
-	}
-
-	return links
-}
-
 func (p *Parser) Do() error {
-	var tokPart string
-
 	for {
 		tok, err := p.lex.Next()
 
@@ -103,14 +55,8 @@ func (p *Parser) Do() error {
 			break
 		}
 
-		if err != nil && err.Error() == "token is probably chunked" {
-			tokPart = tok
-			continue
-		}
-
-		if tokPart != "" {
-			tok = tokPart + tok
-			tokPart = ""
+		if err == lexer.ErrNoNewLineBeforeEOF {
+			return err
 		}
 
 		switch tok {
